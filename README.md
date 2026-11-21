@@ -1,0 +1,111 @@
+# IBH – IntoBridge Helper
+
+A small userscript for [play.intobridge.com](https://play.intobridge.com) that shows, at the top of the table:
+
+- **HCP** (4-3-2-1 high-card points)
+- **Shape** in spade-heart-diamond-club order, each digit in its suit colour (e.g. `2542`)
+- **Losers**, either **LTC** (standard Losing Trick Count) or **NLTC** (New Losing Trick Count), switchable with one click
+
+It shows these for **your own hand** and for **dummy** as soon as dummy is face-up. It is the IntoBridge counterpart of the hand-evaluation display that BBO players know from "Visual Assist"-style tools.
+
+```
+ ┌────────────────────────┐ ┌────────────────────────┐ ┌──────┐
+ │ Dummy 11 HCP · 6 L     │ │ You 12 HCP · 7 L       │ │ LTC  │
+ │ 3316                   │ │ 2542                   │ │ NLTC │
+ └────────────────────────┘ └────────────────────────┘ └──────┘
+```
+
+> **Unofficial.** IBH is an independent hobby project. It is not made by, affiliated with or endorsed by IntoBridge.
+
+## Install (about two minutes)
+
+### 1. Get a userscript manager
+
+Install **Tampermonkey** (free) for your browser:
+
+| Browser | Where |
+|---|---|
+| Chrome | Chrome Web Store, search "Tampermonkey" |
+| Microsoft Edge | Edge Add-ons store, search "Tampermonkey" |
+| Firefox | addons.mozilla.org, search "Tampermonkey" |
+| Safari / other | see <https://www.tampermonkey.net> |
+
+If scripts do not run after installing, open your browser's extensions page, click **Details** on Tampermonkey and switch on **Allow User Scripts** (newer Chrome/Edge) or **Developer mode** (older versions).
+
+### 2. Install IBH
+
+**One click:** open the link below. Tampermonkey shows an install page; click **Install**.
+
+<https://raw.githubusercontent.com/dbx64/IBH/main/intobridge-helper.user.js>
+
+Tampermonkey will then also pick up new versions automatically.
+
+**Manual (copy and paste):** open [`intobridge-helper.user.js`](intobridge-helper.user.js), copy everything, click the Tampermonkey icon → **Create a new script**, select all (Ctrl+A), paste, and save (Ctrl+S).
+
+### 3. Play
+
+Open <https://play.intobridge.com> and sit at a table (a robot table is fine for trying it). When your hand is dealt, the panel appears at the top right.
+
+## Using it
+
+| Action | What it does |
+|---|---|
+| **Click LTC / NLTC** (button at the far right of the panel) | Switch how losers are counted, for your hand and dummy. Your choice is remembered. |
+| **Drag** the panel sideways | Move it, for example off the site's menu. The position is remembered. |
+| **Double-click** the panel | Put it back at the right edge. |
+| **Alt + H** | Hide or show the panel. |
+
+The panel shows **you** at the far right, with **dummy** to the left of you once dummy is face-up. The numbers stay fixed while cards are played, and the panel disappears when the deal is over or when you leave the table.
+
+### The two loser counts
+
+**LTC (standard Losing Trick Count)** looks at the top three cards of each suit. An ace is never a loser; a king is not a loser in a suit of two or more cards; a queen is not a loser in a suit of three or more cards. Every other card is a loser, to a maximum of three per suit. A void counts zero.
+
+**NLTC (New Losing Trick Count)**, introduced by Johannes Koelman in *The Bridge World* (May 2003), counts half-losers. Looking at the top three cards of each suit:
+
+- a missing **ace** counts **1.5** losers (suit of at least 1 card),
+- a missing **king** counts **1.0** loser (suit of at least 2 cards),
+- a missing **queen** counts **0.5** loser (suit of at least 3 cards),
+- a void counts 0.
+
+So `Axx` is 1.5, `Kxx` is 2 and `Qxx` is 2.5, where standard LTC calls all three 2. The script reproduces the published tables for both methods (see `test/`).
+
+As usual, losing-trick counts are meant for hands with a known trump fit; use the numbers as a quick aid, not as a verdict.
+
+## Fair play and privacy
+
+- IBH only does arithmetic on cards **that are already visible to you** (your hand, and dummy once it is face-up). It does not read hidden hands, play for you or change anything in the game.
+- It makes **no network requests** and sends nothing anywhere. It stores two small settings (panel position and LTC/NLTC choice) in your browser's local storage.
+- Please check IntoBridge's rules before using add-ons, especially in rated or tournament play. Use is at your own responsibility.
+
+## Troubleshooting
+
+- **Nothing appears.** Check that Tampermonkey is enabled, that IBH is switched on in its dashboard, and (Chrome/Edge) that "Allow User Scripts" is on. Reload the IntoBridge tab.
+- **Panel covers something.** Drag it sideways, or press Alt+H.
+- **Numbers look wrong or it stopped working after a site update.** IBH reads the page's card elements, so a redesign on IntoBridge's side can break it. Please [open an issue](https://github.com/dbx64/IBH/issues) and say what you see.
+- **Two copies of the script.** If you tried an earlier test version, delete the old entry in the Tampermonkey dashboard.
+
+## How it works (for the curious)
+
+IntoBridge draws the table as ordinary web-page elements and labels every card with an id such as `SA` or `HQ`. IBH watches your seat (`bottom-seat`) and the other visible hands (`top-seat`, or the side hands), reads those ids, and calculates HCP, shape and losers. A new deal is recognised when your seat shows a different set of 13 cards; the deal is treated as finished when all hands are revealed or you have played your last card.
+
+## Development
+
+```
+npm install
+npm test
+```
+
+`test/simulate.js` runs the script in a simulated page (jsdom) through a whole deal: lobby, bidding, dummy down, cards played, end-of-deal reveal and a new deal; it also checks every holding in the published LTC and NLTC tables, the LTC/NLTC button and dragging.
+
+## Changelog
+
+- **0.5**: LTC / NLTC switch button.
+- **0.4**: only you + one dummy; clears after the deal and in the lobby; draggable.
+- **0.3**: reads dummy when it sits to the left or right.
+- **0.2**: larger panel, shape in S-H-D-C order, "Dummy" label.
+- **0.1**: first version (HCP, shape, losers for your own hand).
+
+## License
+
+[MIT](LICENSE)

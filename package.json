@@ -1,0 +1,9 @@
+{
+  "name": "ibh-intobridge-helper",
+  "version": "0.5.0",
+  "description": "IBH – IntoBridge Helper: HCP, shape and losers (LTC / NLTC) userscript for play.intobridge.com",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node test/simulate.js" },
+  "devDependencies": { "jsdom": "^31.0.1" }
+}
