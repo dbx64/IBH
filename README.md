@@ -1,12 +1,19 @@
-# IBH – IntoBridge Helper
+# IBH – Bridge Helper
 
-A small userscript for [play.intobridge.com](https://play.intobridge.com) that shows, at the top of the table:
+Small userscripts that show hand-evaluation figures at the table. There is one script per site:
+
+| Site | Script | Status |
+|---|---|---|
+| [play.intobridge.com](https://play.intobridge.com) | [`intobridge-helper.user.js`](intobridge-helper.user.js) | working (v0.5) |
+| [Bridge Base Online](https://www.bridgebase.com) | [`bridgebase-helper.user.js`](bridgebase-helper.user.js) | **beta** (v0.5), see [BBO](#bbo-beta) below |
+
+Both show, for your own hand and for dummy:
 
 - **HCP** (4-3-2-1 high-card points)
 - **Shape** in spade-heart-diamond-club order, each digit in its suit colour (e.g. `2542`)
 - **Losers**, either **LTC** (standard Losing Trick Count) or **NLTC** (New Losing Trick Count), switchable with one click
 
-It shows these for **your own hand** and for **dummy** as soon as dummy is face-up. It is the IntoBridge counterpart of the hand-evaluation display that BBO players know from "Visual Assist"-style tools.
+Dummy appears as soon as it is face-up. The IntoBridge panel is described first; the BBO script follows the same idea and is covered in its own section.
 
 ```
  ┌────────────────────────┐ ┌────────────────────────┐ ┌──────┐
@@ -15,7 +22,7 @@ It shows these for **your own hand** and for **dummy** as soon as dummy is face-
  └────────────────────────┘ └────────────────────────┘ └──────┘
 ```
 
-> **Unofficial.** IBH is an independent hobby project. It is not made by, affiliated with or endorsed by IntoBridge.
+> **Unofficial.** IBH is an independent hobby project. It is not made by, affiliated with or endorsed by IntoBridge or Bridge Base Online.
 
 ## Install (about two minutes)
 
@@ -72,11 +79,30 @@ So `Axx` is 1.5, `Kxx` is 2 and `Qxx` is 2.5, where standard LTC calls all three
 
 As usual, losing-trick counts are meant for hands with a known trump fit; use the numbers as a quick aid, not as a verdict.
 
+## BBO (beta)
+
+`bridgebase-helper.user.js` does the same for [Bridge Base Online](https://www.bridgebase.com) (the web version at `www.bridgebase.com/v3/`).
+
+**Install:** open <https://raw.githubusercontent.com/dbx64/IBH/main/bridgebase-helper.user.js> with Tampermonkey installed, or paste the file into a new script as described above.
+
+**Where the boxes go.** BBO has two layouts and the panel follows whichever is on screen:
+
+- **Full screen:** a column above the **Claim** button on the left.
+- **Split screen** (with a History, People or Messages pane open): to the left of **Claim** in the top bar.
+
+The boxes scale with the table. You can drag them; each layout remembers its own position. Double-click puts them back, Alt+H hides them. Click LTC / NLTC to switch the loser count.
+
+**Joining a deal in progress.** If you open a table after cards have been played, the boxes can only count the cards that are left, and are marked with a `*` (for example `You*`). A hand seen from the deal onward has no star.
+
+**How it works.** BBO keeps all cards of the table in one flat list of page elements, each with rank and suit as text. IBH works out whose hand a card belongs to from its position on screen: your seat is always at the bottom, the cards nearest to it are yours, and any other face-up cards that are not part of the current trick are dummy. Cards in the middle of the table are ignored.
+
+**Beta limits.** Tested on live BBO tables for your own hand and on simulated tables for dummy and for switching layouts. Dummy on a live table, and every layout BBO offers on phones and tablets, have not been checked yet. Please [open an issue](https://github.com/dbx64/IBH/issues) with a screenshot if something is off. In the browser console, `IBH_debug()` prints what the script currently sees, which helps with bug reports.
+
 ## Fair play and privacy
 
 - IBH only does arithmetic on cards **that are already visible to you** (your hand, and dummy once it is face-up). It does not read hidden hands, play for you or change anything in the game.
-- It makes **no network requests** and sends nothing anywhere. It stores two small settings (panel position and LTC/NLTC choice) in your browser's local storage.
-- Please check IntoBridge's rules before using add-ons, especially in rated or tournament play. Use is at your own responsibility.
+- It makes **no network requests** and sends nothing anywhere. It stores small settings (panel position and LTC/NLTC choice) in your browser's local storage.
+- Please check the rules of the site and of the event before using add-ons, especially in rated or tournament play. Use is at your own responsibility.
 
 ## Troubleshooting
 
@@ -96,9 +122,21 @@ npm install
 npm test
 ```
 
-`test/simulate.js` runs the script in a simulated page (jsdom) through a whole deal: lobby, bidding, dummy down, cards played, end-of-deal reveal and a new deal; it also checks every holding in the published LTC and NLTC tables, the LTC/NLTC button and dragging.
+`test/simulate-bbo.js` checks the BBO script on simulated tables (card positions are supplied by hand, since jsdom has no layout): own hand, dummy with a trick on the table, cards still moving, joining mid-deal, and switching between the two layouts.
+
+`test/simulate.js` runs the IntoBridge script in a simulated page (jsdom) through a whole deal: lobby, bidding, dummy down, cards played, end-of-deal reveal and a new deal; it also checks every holding in the published LTC and NLTC tables, the LTC/NLTC button and dragging.
 
 ## Changelog
+
+**BBO script**
+
+- **0.5**: keeps its numbers and returns when you switch layouts; remembers a dragged position per layout.
+- **0.4**: larger boxes in the full-screen layout.
+- **0.3**: fixes a false "deal over" that hid the panel; marks partial hands with `*`.
+- **0.2**: scales with the table; placed from the Claim button or, when that is hidden, from the menu button.
+- **0.1**: first version (HCP, shape, LTC/NLTC for your hand and dummy).
+
+**IntoBridge script**
 
 - **0.5**: LTC / NLTC switch button.
 - **0.4**: only you + one dummy; clears after the deal and in the lobby; draggable.
