@@ -5,7 +5,7 @@ Small userscripts that show hand-evaluation figures at the table. There is one s
 | Site | Script | Status |
 |---|---|---|
 | [play.intobridge.com](https://play.intobridge.com) | [`intobridge-helper.user.js`](intobridge-helper.user.js) | working (v0.5) |
-| [Bridge Base Online](https://www.bridgebase.com) | [`bridgebase-helper.user.js`](bridgebase-helper.user.js) | **beta** (v0.5), see [BBO](#bbo-beta) below |
+| [Bridge Base Online](https://www.bridgebase.com) | [`bridgebase-helper.user.js`](bridgebase-helper.user.js) | **beta** (v0.7), see [BBO](#bbo-beta) below |
 
 Both show, for your own hand and for dummy:
 
@@ -85,14 +85,19 @@ As usual, losing-trick counts are meant for hands with a known trump fit; use th
 
 **Install:** open <https://raw.githubusercontent.com/dbx64/IBH/main/bridgebase-helper.user.js> with Tampermonkey installed, or paste the file into a new script as described above.
 
-**Where the boxes go.** BBO has two layouts and the panel follows whichever is on screen:
+**Where the boxes go.** The boxes sit inside the grey name bars, sized to the bar height:
 
-- **Full screen:** a column above the **Claim** button on the left.
-- **Split screen** (with a History, People or Messages pane open): to the left of **Claim** in the top bar.
+- **Your hand** (one line: HCP, losers, shape, then the LTC / NLTC switch): in your own bar, at the right end, clear of your name and the rating badge. There is no "You" label, the box is in your own bar.
+- **Dummy when you are declarer** (dummy straight across): in the dummy's grey bar at the top, at the right end.
+- **Dummy when you defend** (dummy to your left or right): a small one-line stripe just under that player's bar, lined up with the bar's outer edge.
 
-The boxes scale with the table. You can drag them; each layout remembers its own position. Double-click puts them back, Alt+H hides them. Click LTC / NLTC to switch the loser count.
+You can drag each box; the position is remembered per spot. Double-click puts a box back, Alt+H hides them. Click LTC / NLTC to switch the loser count.
 
-**Joining a deal in progress.** If you open a table after cards have been played, the boxes can only count the cards that are left, and are marked with a `*` (for example `You*`). A hand seen from the deal onward has no star.
+**Resizing and side panels.** When the table changes size (History or People pane, split screen, window resize) the cards glide to new places for about a second. During that time IBH keeps what it already knows instead of re-reading the cards, and "deal over" only counts when it holds for a moment.
+
+**After the deal.** The numbers stay on screen when the last card is played and are replaced when your 13 cards of the next board arrive.
+
+**Joining a deal in progress.** If you open a table after cards have been played, the boxes can only count the cards that are left, and are marked with a `*` (for example `8·3L*` for you, `Dummy*` for dummy). A hand seen from the deal onward has no star.
 
 **How it works.** BBO keeps all cards of the table in one flat list of page elements, each with rank and suit as text. IBH works out whose hand a card belongs to from its position on screen: your seat is always at the bottom, the cards nearest to it are yours, and any other face-up cards that are not part of the current trick are dummy. Cards in the middle of the table are ignored.
 
@@ -122,7 +127,7 @@ npm install
 npm test
 ```
 
-`test/simulate-bbo.js` checks the BBO script on simulated tables (card positions are supplied by hand, since jsdom has no layout): own hand, dummy with a trick on the table, cards still moving, joining mid-deal, and switching between the two layouts.
+`test/simulate-bbo.js` checks the BBO script on simulated tables (card positions are supplied by hand, since jsdom has no layout): own hand, dummy across / left / right with the exact box positions, dummy with a trick on the table, cards still moving, joining mid-deal, switching layout, a side panel opening while the cards glide, the extra bars of the History pane, a card in the middle of the table, a dummy that must not be re-read, numbers staying after the deal and giving way to the next one.
 
 `test/simulate.js` runs the IntoBridge script in a simulated page (jsdom) through a whole deal: lobby, bidding, dummy down, cards played, end-of-deal reveal and a new deal; it also checks every holding in the published LTC and NLTC tables, the LTC/NLTC button and dragging.
 
@@ -130,6 +135,9 @@ npm test
 
 **BBO script**
 
+- **0.7**: one-line box without the "You" label; numbers stay until the next board is dealt; dummy detection reworked (cards lying in the middle of the table never count, dummy is only read once its face-up cards stay the same for a moment, and once all 13 are read they stay fixed).
+- **0.6.1**: ignores the name bars of the little deal diagram in the History pane (they were taken for your seat, which moved the panel next to the chat and hid it).
+- **0.6**: boxes sit inside the grey name bars and are sized to the bar height; dummy goes in its own bar (across) or in a stripe under the left / right bar; the table is re-read regularly and after a resize; cards that are still gliding after a layout change (for example a side panel opening) no longer end the deal.
 - **0.5**: keeps its numbers and returns when you switch layouts; remembers a dragged position per layout.
 - **0.4**: larger boxes in the full-screen layout.
 - **0.3**: fixes a false "deal over" that hid the panel; marks partial hands with `*`.
